@@ -12,6 +12,10 @@ spec:
     metadata:
       labels:
         app: unit-converter
+      annotations:                     # on the Pod template: Prometheus scrapes Pods
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8080"     # the container's port, as text
+        prometheus.io/path: "/metrics"
     spec:
       securityContext:
         runAsNonRoot: true
