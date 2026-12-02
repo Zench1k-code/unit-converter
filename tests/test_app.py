@@ -62,6 +62,16 @@ class HttpService(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertEqual(body["greeting"], "salem")
 
+    def test_metrics_count_requests_by_route(self):
+        self.get("/healthz")
+        self.get("/no/such/path/42")
+        with urllib.request.urlopen(self.base + "/metrics") as r:
+            text = r.read().decode()
+        self.assertIn('http_requests_total{code="200",method="GET",route="/healthz"}', text)
+        self.assertIn('route="unmatched"', text)
+        self.assertNotIn("/no/such/path/42", text)
+        self.assertIn("http_request_duration_seconds_bucket", text)
+
 
 if __name__ == "__main__":
     unittest.main()
