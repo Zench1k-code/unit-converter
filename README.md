@@ -34,6 +34,25 @@ Prints `TESTS: n/n` and exits 0 when everything passes.
 
     curl "localhost:8080/convert?value=100&from=c&to=f"
     curl "localhost:8080/convert?value=1&from=kg&to=lb"
+
+## Deploy
+
+Every push to `main` runs CI: the tests, then the image is built, smoke-tested,
+scanned with Trivy and pushed to `ghcr.io/zench1k-code/unit-converter:<full commit SHA>`.
+
+To deploy an image, put its full SHA in `image:` in `k8s/deployment.yaml`, open a
+pull request and merge it. Argo CD (`argocd/application.yaml`) watches `k8s/` on
+`main` and applies it to the cluster within three minutes.
+
+Once per new cluster:
+
+    kubectl create secret generic app-secret --from-literal=API_KEY=$(openssl rand -hex 16)
+    kubectl apply -f argocd/application.yaml
+
+Monitoring (Prometheus on 9090, Grafana on 3000 with dashboards/unit-converter.json):
+
+    docker compose -f monitoring/compose.yaml up -d --build
+
 ## Rollback
 
 Argo CD deploys what is on the `main` branch, from the `k8s` folder.
